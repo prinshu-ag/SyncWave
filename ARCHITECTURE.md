@@ -1,0 +1,23 @@
+# Technical design
+
+## Ownership
+MainActivity renders Compose screens. Room is an AndroidViewModel holding snapshot state across rotation, preferences, a session coroutine scope and the host queue. Networking and file I/O run on Dispatchers.IO. Room events and MediaPlayer control return to the main thread. PlaybackService posts a foreground media notification while a room is open. Playback is still ViewModel-owned, so destroying that owner tears down playback. Move ownership to a MediaSessionService for production.
+
+## Transport
+Discovery uses Android NSD for _syncwave._tcp. Addresses are private IPv4. The listener binds to a selected interface address and caps accepted sockets at four. The invite key is a fresh random UUID for each room. The short displayed code is for comparison only. Never log QR content. Keep rooms on trusted LANs.
+
+Wire wraps length-prefixed frames with AES-GCM using the shared invite secret, random IVs, receiver challenge and implicit ordered counter for each direction. The challenge changes for each connection. Each ciphertext is limited to 64 KiB. The server recognizes only guest JOIN v1, clock, readiness, status and leave messages. It does not accept playback commands. Membership proves knowledge of a shared secret and does not identify individuals. Anyone with a key can impersonate a member. This custom protocol needs independent review and replacement with established authenticated transport before release.
+
+Network sends JSON over one TCP connection per peer. Each file uses a random track ID, contiguous offsets and 32 KiB binary chunks encoded as Base64. A semaphore bounds queued audio to 32 frames per peer. Control traffic shares the TCP stream so slow transfers can increase RTT. Participant lists and status provide periodic liveness traffic. Read timeout is 12 seconds. Reconnect retries the same endpoint with capped exponential delays, resamples the clock and reloads the track. Changing host IP requires a new room. Closing messages are best effort.
+
+## Clock and transport controls
+For guest send a, host receipt b, host response c and guest receipt d, offset is ((b-a)+(c-d))/2. RTT is (d-a)-(c-b). Methods use elapsedRealtimeNanos converted to integer milliseconds. Reject invalid or over-one-second RTT. Average offsets in the fastest half of the last 16 samples. Show mean absolute RTT deviation for that subset, approximate one-way delay as half RTT, and estimate offset change every 30 seconds. Five accepted samples unlock guest readiness. Path asymmetry and queued writes can bias these estimates.
+
+Host and guests need prepared decoders. Guests send BUFFER_READY. PLAY_AT uses a configurable 2–5 second lead, default 2500 ms. Guest local deadline equals host deadline minus estimated offset minus speaker advance. The host uses zero offset. Commands carry increasing sequence numbers and track IDs. Pause uses a shorter deadline. Playing seeks and manual resync pause, reposition and restart with the lead window. A late guest gets a projected start position.
+
+Deck compares the media timestamp extrapolated with System.nanoTime against the estimated host position every 250 ms. It falls back to currentPosition. Below 10 ms it requests normal rate. Larger errors request up to ±2% speed change. Above 140 ms it seeks with a cooldown. This controls decoder time. Physical output, codec seek accuracy, focus changes, OS scheduling and route delays need independent measurement.
+
+## Sources
+MusicProvider copies SAF content or finite HTTPS data into a random room cache file. No paths come from peers. Full files use MediaMetadataRetriever and MediaPlayer. Progressive uses a growing random-access MediaDataSource and Pcm validates a canonical 44-byte PCM header, 16-bit mono/stereo, 8–96 kHz. Each chunk carries a media timestamp calculated from complete frames. Receivers verify timestamps and offsets. Preparation begins after six seconds or EOF. A read waiting for unavailable bytes times out after 15 seconds. The full growing file remains cached until replacement or exit. End-of-session cleanup is best effort and startup retries stale files.
+
+For authorized future catalogs, implement a provider only after confirming download and local redistribution rights. For playback capture, add a separate consent-based PCM producer with source capture-policy checks. Indefinite streams need a bounded rolling buffer, separate control backpressure, and an AudioTrack presentation clock.
