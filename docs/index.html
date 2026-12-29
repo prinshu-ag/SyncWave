@@ -4,8 +4,24 @@
 <main><small>ANDROID 10+  /  EARLY ACCESS</small>
 <svg viewBox="0 0 240 240" aria-hidden="true"><circle cx="120" cy="120" r="117" fill="#3914ad" stroke="#7752fc"/><circle cx="120" cy="120" r="100" fill="#561dff"/><path stroke="white" stroke-width="16" stroke-linecap="round" d="M72 106v28 M96 92v56 M120 76v88 M144 92v56 M168 106v28"/><path stroke="#4fffe6" stroke-width="9" stroke-linecap="round" fill="none" d="M51 96q-19 24 0 48 M189 96q19 24 0 48"/></svg>
 <h1>No speaker?<br>Bring two phones.</h1><p>Pick a track on one Android phone and play it together over local Wi-Fi. Your friend only needs SyncWave.</p>
+<p><strong>Experimental debug build</strong> · 23.89 MiB<br>For testing on trusted devices. A future signed release may require uninstalling this version, which clears app data.</p>
 <a id="get" href="https://github.com/prinshu-ag/SyncWave/releases/download/v0.1-beta.1/SyncWave.apk">Download Android APK ↓</a>
-<p>v0.1 beta 1 · Direct install outside Google Play<br><a href="https://github.com/prinshu-ag/SyncWave/releases/tag/v0.1-beta.1">Release notes and checksum</a></p></main>
+<p><strong id="downloads" aria-live="polite">Checking downloads…</strong> · v0.1 beta 1<br>Direct install outside Google Play<br><a href="https://github.com/prinshu-ag/SyncWave/releases/tag/v0.1-beta.1">Release notes and checksum</a></p></main>
 <section><article><small>01</small><b>Create a room</b><p>Install on both phones. Connect to the same trusted Wi-Fi and choose Create room on one.</p></article><article><small>02</small><b>Scan to join</b><p>Choose Join room on the second phone. Scan the host’s QR privately or enter the invite manually.</p></article><article><small>03</small><b>Play together</b><p>Pick a track you have permission to share. Wait for both phones to be ready, then tap Play together.</p></article></section>
-<details><summary>Installation and privacy</summary><p>Open the downloaded APK and review Android’s installation prompt. Only allow installation from the app you used to open it. Turn that permission off again afterwards. Keep device protection enabled. If you have the debug version, removing it may be necessary and will erase its app data.</p><p>Camera access is for QR scanning. Guests receive track data. Treat the QR as a password. Speaker timing varies by device. Please report echo with both device models and Android versions.</p></details>
-<footer>Built by Priyanshu Agrawal · <a href="https://github.com/prinshu-ag/SyncWave/issues">Send feedback</a></footer></html>
+<details><summary>Installation and privacy</summary><p>Open the downloaded APK and review Android’s installation prompt. Only allow installation from the app you used to open it. Turn that permission off again afterwards. Keep device protection enabled. If you have the debug version, removing it may be necessary and will erase its app data.</p><p>The count comes from GitHub and includes repeat downloads, even from the same device. No registration or tracking form is required. GitHub handles the website and downloads.</p><p>Camera access is for QR scanning. Guests receive track data. Treat the QR as a password. Speaker timing varies by device. Please report echo with both device models and Android versions.</p></details>
+<footer>Built by Priyanshu Agrawal · <a href="https://github.com/prinshu-ag/SyncWave/issues">Send feedback</a></footer><script>
+const label = document.getElementById('downloads');
+async function refreshCount() {
+  try {
+    const res = await fetch('https://api.github.com/repos/prinshu-ag/SyncWave/releases/tags/v0.1-beta.1', {credentials:'omit',signal:AbortSignal.timeout(9000)});
+    if (!res.ok) throw Error();
+    const {assets} = await res.json();
+    const total = assets.find(a => a.name === 'SyncWave.apk').download_count;
+    if (!Number.isSafeInteger(total) || total < 0) throw Error();
+    label.textContent = total.toLocaleString('en-IN') + (total === 1 ? ' APK download' : ' APK downloads');
+  } catch { label.textContent = 'Download count unavailable'; }
+}
+refreshCount();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshCount()});
+document.getElementById('get').addEventListener('click',()=>setTimeout(refreshCount,15000));
+</script></html>
