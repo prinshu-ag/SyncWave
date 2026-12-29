@@ -6,11 +6,11 @@ Play one track across nearby Android phones. A host shares audio over a trusted 
 
 **Android 10+ · Early access · Built by Priyanshu Agrawal**
 
-[Releases](https://github.com/prinshu-ag/SyncWave/releases) · [Report a problem](https://github.com/prinshu-ag/SyncWave/issues) · [How it works](ARCHITECTURE.md)
+[Download for Android](https://prinshu-ag.github.io/SyncWave/) · [Releases](https://github.com/prinshu-ag/SyncWave/releases) · [Report a problem](https://github.com/prinshu-ag/SyncWave/issues) · [How it works](ARCHITECTURE.md)
 
 ## Try it with a friend
 
-Build from source below until the first signed beta is published. Once available, install **SyncWave.apk** from the release assets on both phones. A previous debug install may have to be removed before installing the signed beta. Removing it clears local app data.
+[Get SyncWave.apk from the beta release](https://github.com/prinshu-ag/SyncWave/releases/tag/v0.1-beta.1) on both phones. This is an experimental debug build for trusted devices. It predates the playback service manifest fix on main. Switching to a release key later may require uninstalling the beta, which clears app data.
 
 1. Put both phones on a trusted network allowing device-to-device traffic. Disable client isolation if you administer the network. Use built-in speakers first.
 2. Host chooses Create room and the private IPv4 address for Wi-Fi or hotspot. Guests choose Join room and scan the private QR. Manual entry is IP:port:key. Discovery supplies the address and port, and the host provides the key.
